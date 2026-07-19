@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ETF Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial; background:#111; color:#fff; padding:20px; }
+    .tile { background:#222; padding:15px; margin:10px 0; border-radius:8px; }
+    .name { font-size:20px; font-weight:bold; }
+    .price { font-size:26px; margin-top:5px; }
+    .change { font-size:18px; margin-top:5px; }
+  </style>
+</head>
+<body>
+
+<h2>ETF Dashboard (Auto Refresh)</h2>
+
+<div id="tiles"></div>
+
+<script>
+const symbols = ["SEMI","NDQ","IKO","GXAI","BHP","GDX","A200","IWLD"];
+
+async function fetchData() {
+  const tiles = document.getElementById("tiles");
+  tiles.innerHTML = "";
+
+  for (let s of symbols) {
+    const url = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${s}.AX`;
+    const r = await fetch(url);
+    const j = await r.json();
+    const d = j.quoteResponse.result[0];
+
+    const price = d.regularMarketPrice;
+    const change = d.regularMarketChangePercent;
+
+    tiles.innerHTML += `
+      <div class="tile">
+        <div class="name">${s}</div>
+        <div class="price">$${price}</div>
+        <div class="change">${change.toFixed(2)}%</div>
+      </div>
+    `;
+  }
+}
+
+fetchData();
+setInterval(fetchData, 30000); // auto refresh every 30 seconds
+</script>
+
+</body>
+</html>
